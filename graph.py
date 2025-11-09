@@ -1,4 +1,5 @@
 import json
+import time
 from operator import add
 from typing import Annotated, TypedDict
 
@@ -62,11 +63,18 @@ merge_agent = create_agent(model=llm, tools=tools, state_schema=None)
 
 def read_file_node(state: ReviewState) -> ReviewState:
     """Reads the Python file locally using the read_python_file tool."""
+    print("📂 [1/5] Reading file:", state["filename"])
+    start_time = time.time()
     code_content = read_python_file.run(state["filename"])
+    print(
+        f"✅ File read successfully ({len(code_content)} chars, {time.time() - start_time:.2f}s)"
+    )
     return {**state, "code": code_content, "message": []}
 
 
 def bug_agent_node(state: ReviewState) -> ReviewState:
+    print("🐞 [2/5] Running BugAgent analysis...")
+    start_time = time.time()
     prompt = f"Analyze this Python code and return a JSON with key 'potential_bugs'.\n\n{state['code']}"
     result = bug_agent.invoke(
         {
@@ -77,10 +85,13 @@ def bug_agent_node(state: ReviewState) -> ReviewState:
         }
     )
     bug_report = extract_json_content(result)
+    print(f"✅ BugAgent completed in {time.time() - start_time:.2f}s")
     return {**state, "bug_report": bug_report, "messages": result["messages"]}
 
 
 def refactor_agent_node(state: ReviewState) -> ReviewState:
+    print("🛠️ [3/5] Running RefactorAgent suggestions...")
+    start_time = time.time()
     prompt = f"Suggest improvements for this Python code and return a JSON with key 'improvements'.\n\n{state['code']}"
     result = refactor_agent.invoke(
         {
@@ -91,10 +102,13 @@ def refactor_agent_node(state: ReviewState) -> ReviewState:
         }
     )
     refactor_report = extract_json_content(result)
+    print(f"✅ RefactorAgent completed in {time.time() - start_time:.2f}s")
     return {**state, "refactor_report": refactor_report, "messages": result["messages"]}
 
 
 def doc_agent_node(state: ReviewState) -> ReviewState:
+    print("📘 [4/5] Running DocAgent analysis...")
+    start_time = time.time()
     prompt = (
         f"Analyze the documentation and readability for this code:\n\n{state['code']}"
     )
@@ -107,10 +121,13 @@ def doc_agent_node(state: ReviewState) -> ReviewState:
         }
     )
     doc_report = extract_json_content(result)
+    print(f"✅ DocAgent completed in {time.time() - start_time:.2f}s")
     return {**state, "doc_report": doc_report, "messages": result["messages"]}
 
 
 def merge_node(state: ReviewState) -> ReviewState:
+    print("🔄 [5/5] Merging all reports into final summary...")
+    start_time = time.time()
     """Combines reports into one unified review summary."""
     combined_input = json.dumps(
         {
@@ -129,8 +146,9 @@ def merge_node(state: ReviewState) -> ReviewState:
             ]
         }
     )
-
+    print(f"✅ Merge completed in {time.time() - start_time:.2f}s")
     review_summary = extract_json_content(result)
+    print("🎉 Review process finished successfully!")
     return {**state, "review_summary": review_summary, "messages": result["messages"]}
 
 
