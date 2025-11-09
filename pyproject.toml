@@ -4,4 +4,8 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "langchain>=1.0.5",
+    "pydantic>=2.12.4",
+    "ruff>=0.14.4",
+]
