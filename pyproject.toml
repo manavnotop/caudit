@@ -6,9 +6,11 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "dotenv>=0.9.9",
+    "fastapi>=0.121.1",
     "langchain>=1.0.5",
     "langchain-openai>=1.0.2",
     "langgraph>=1.0.2",
     "pydantic>=2.12.4",
     "ruff>=0.14.4",
+    "uvicorn>=0.38.0",
 ]
